@@ -4,7 +4,7 @@
   "description": "TVBox 桌面版 - 兼容 TVBox 配置协议的 Windows 影视客户端",
   "main": "main.js",
   "author": "TVBox Desk",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "start": "electron .",
