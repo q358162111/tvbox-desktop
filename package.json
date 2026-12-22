@@ -1,0 +1,49 @@
+{
+  "name": "tvbox-desk",
+  "version": "1.0.0",
+  "description": "TVBox 桌面版 - 兼容 TVBox 配置协议的 Windows 影视客户端",
+  "main": "main.js",
+  "author": "TVBox Desk",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "38.8.6",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.tvbox.desk",
+    "productName": "TVBox 桌面版",
+    "directories": { "output": "dist-api" },
+    "asarUnpack": ["java-runtime/**/*"],
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**/*",
+      "java-runtime/**/*",
+      "package.json",
+      "src/**/*",
+      "build/icon.ico"
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "TVBox桌面版 安装包 v${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "TVBox桌面版 便携版 v${version}.${ext}"
+    }
+  }
+}

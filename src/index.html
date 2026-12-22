@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TVBox 桌面版</title>
+  <link rel="icon" href="logo.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 标题栏 -->
+    <header id="titlebar">
+      <div class="brand" id="brandHome">
+        <img class="brand-mark" src="logo.svg" alt="" />
+        <span class="brand-name">TVBox <b>桌面版</b></span>
+      </div>
+      <div class="titlebar-search">
+        <input id="globalSearch" type="text" placeholder="搜索影片、演员…  回车搜索" autocomplete="off" />
+        <span class="search-hint">Enter</span>
+      </div>
+      <div class="titlebar-status" id="configStatus">未加载配置</div>
+      <div class="window-controls">
+        <button id="winMin" title="最小化">&#8722;</button>
+        <button id="winMax" title="最大化">&#9633;</button>
+        <button id="winClose" title="关闭">&#10005;</button>
+      </div>
+    </header>
+
+    <div class="body">
+      <!-- 侧边栏 -->
+      <nav id="sidebar">
+        <button class="nav-item active" data-view="home"><span class="nav-ico">&#9750;</span><span>首页</span></button>
+        <button class="nav-item" data-view="vod"><span class="nav-ico">&#127916;</span><span>点播</span></button>
+        <button class="nav-item" data-view="live"><span class="nav-ico">&#128250;</span><span>直播</span></button>
+        <button class="nav-item" data-view="settings"><span class="nav-ico">&#9881;</span><span>设置</span></button>
+        <div class="sidebar-bottom">
+          <div class="site-count" id="siteCount">0 个站点</div>
+          <div class="version" id="version">v1.0.0</div>
+        </div>
+      </nav>
+
+      <!-- 内容区 -->
+      <main id="content">
+        <!-- 首页 -->
+        <section class="view active" id="view-home">
+          <div class="hero" id="hero">
+            <div class="hero-content">
+              <div class="hero-tag">TVBOX DESKTOP</div>
+              <h1>把 TVBox 装进桌面</h1>
+              <p>兼容标准 TVBox 配置协议 · 点播 · 直播 · 爬虫</p>
+              <div class="hero-actions">
+                <button class="btn primary" id="heroImport">导入配置</button>
+                <button class="btn ghost" id="heroVod">浏览点播</button>
+              </div>
+            </div>
+          </div>
+          <div class="section-title"><h2>快速开始</h2></div>
+          <div class="quick-grid">
+            <button class="quick-card" data-action="import">
+              <span class="quick-ico">&#128193;</span>
+              <b>导入配置</b>
+              <small>URL / 本地文件 / 粘贴 JSON</small>
+            </button>
+            <button class="quick-card" data-action="vod">
+              <span class="quick-ico">&#127916;</span>
+              <b>点播站点</b>
+              <small>搜索 · 分类 · 剧集</small>
+            </button>
+            <button class="quick-card" data-action="live">
+              <span class="quick-ico">&#128250;</span>
+              <b>直播频道</b>
+              <small>频道表 · EPG 节目单</small>
+            </button>
+            <button class="quick-card" data-action="settings">
+              <span class="quick-ico">&#9881;</span>
+              <b>设置</b>
+              <small>源管理 · 缓存清理</small>
+            </button>
+          </div>
+          <div class="section-title" id="homeSitesTitle" style="display:none"><h2>站点</h2></div>
+          <div class="site-chip-grid" id="homeSites"></div>
+          <div class="tips" id="homeTips">
+            <h3>使用提示</h3>
+            <ul>
+              <li>支持标准 TVBox <code>config.json</code>：站点、直播、爬虫、壁纸等字段。</li>
+              <li>点播支持 jar 爬虫（csp_*）、JS 爬虫与 HTTP CMS；jar 爬虫需本机安装 Java 8+。</li>
+              <li>直播支持 <code>txt</code> / <code>m3u</code> 订阅与内联频道列表，含 EPG 模板。</li>
+              <li>方向键可在卡片间移动焦点，<code>Enter</code> 打开，<code>Esc</code> 返回。</li>
+              <li>本软件仅用于技术学习，不提供任何影视或直播资源；内容均来自用户导入的第三方配置，请遵守当地法律法规与版权规定。</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 点播 -->
+        <section class="view" id="view-vod">
+          <div class="vod-sourcebar">
+            <div class="source-current">
+              <span class="source-ico">&#127916;</span>
+              <span class="source-label">当前站点</span>
+              <b id="currentSiteName">—</b>
+              <span class="source-count" id="sourceCount"></span>
+            </div>
+            <button class="source-switch-btn" id="sourceSwitchBtn">切换站点 <span>&#9662;</span></button>
+          </div>
+          <div class="source-drawer" id="sourceDrawer">
+            <div class="source-drawer-head">
+              <b>选择站点</b>
+              <span>点击站点切换片源</span>
+              <button id="sourceDrawerClose">&#10005;</button>
+            </div>
+            <div class="source-grid" id="siteChips"></div>
+          </div>
+          <div class="vod-layout">
+            <aside class="vod-classes" id="classSidebar">
+              <div class="class-side-title"><span>&#9776;</span> 分类导航</div>
+              <div class="class-side-list" id="classChips"></div>
+            </aside>
+            <div class="vod-content">
+              <div class="filter-panel" id="filterBar" style="display:none">
+                <div class="filter-groups" id="filterChips"></div>
+              </div>
+              <div class="list-head">
+                <h2 id="vodListTitle">推荐</h2>
+                <div class="pager">
+                  <button id="vodPrev">上一页</button>
+                  <span id="vodPage">1 / 1</span>
+                  <button id="vodNext">下一页</button>
+                </div>
+              </div>
+              <div class="card-grid" id="vodGrid"></div>
+              <div class="empty" id="vodEmpty" style="display:none">暂无内容</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 直播 -->
+        <section class="view" id="view-live">
+          <div class="toolbar">
+            <div class="toolbar-label">分组</div>
+            <div class="chip-row" id="liveGroups"></div>
+          </div>
+          <div class="live-layout">
+            <div class="channel-grid" id="channelGrid"></div>
+            <aside class="epg-panel" id="epgPanel">
+              <div class="epg-head">
+                <h3 id="epgTitle">节目单</h3>
+                <div class="epg-days">
+                  <button data-day="0" class="active">今天</button>
+                  <button data-day="1">明天</button>
+                  <button data-day="-1">昨天</button>
+                </div>
+              </div>
+              <div class="epg-list" id="epgList"><div class="muted">选择频道查看节目单</div></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 设置 -->
+        <section class="view" id="view-settings">
+          <div class="settings-card">
+            <h2>配置导入</h2>
+            <p class="muted">导入标准 TVBox JSON 配置，支持订阅地址、本地文件与直接粘贴。</p>
+            <div class="import-row">
+              <input id="configUrl" type="text" placeholder="https://example.com/config.json" />
+              <button class="btn primary" id="importUrlBtn">从 URL 导入</button>
+            </div>
+            <div class="import-row">
+              <button class="btn ghost" id="importFileBtn">选择本地文件</button>
+              <button class="btn ghost" id="importDemoBtn">载入演示配置</button>
+            </div>
+            <div class="import-area">
+              <textarea id="configText" placeholder="在此粘贴 TVBox 配置 JSON…"></textarea>
+              <button class="btn primary" id="importPasteBtn">解析并导入</button>
+            </div>
+            <div class="config-meta" id="configMeta"></div>
+          </div>
+          <div class="settings-card">
+            <h2>关于</h2>
+            <p class="muted">TVBox 桌面版 — 基于 Electron 的 TVBox 配置协议桌面客户端。</p>
+            <p class="muted" id="aboutVersion"></p>
+            <button class="btn ghost" id="clearCacheBtn">清理爬虫缓存</button>
+          </div>
+          <div class="settings-card disclaimer-card">
+            <h2>免责声明</h2>
+            <ul class="disclaimer-list">
+              <li>本项目仅用于技术学习与个人研究，不提供、不存储、不分发任何影视、直播或点播资源，也不内置任何可播放的盗版内容或破解接口。</li>
+              <li>所有搜索结果、影片信息、播放地址、直播流、配置文件与爬虫均来自用户自行导入的第三方配置或网络链接，本项目不对其合法性、准确性、完整性及可用性负责。</li>
+              <li>用户应自行确保导入配置及观看内容符合所在地法律法规与版权规定，尊重知识产权，不得将本软件用于商业传播、盗版传播或其他侵权违法活动。</li>
+              <li>因使用本软件或第三方配置、爬虫、资源产生的任何版权纠纷、法律责任或损失，均由使用者自行承担，项目作者不承担任何责任。</li>
+              <li>如相关权利人认为相关内容侵犯其合法权益，请立即停止使用并联系处理。</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 详情 -->
+        <section class="overlay" id="detailOverlay">
+          <div class="detail-panel">
+            <button class="overlay-close" id="detailClose">&#10005;</button>
+            <div class="detail-body">
+              <img class="detail-poster" id="detailPoster" alt="" />
+              <div class="detail-info">
+                <h1 id="detailName"></h1>
+                <div class="detail-meta" id="detailMeta"></div>
+                <p class="detail-content" id="detailContent"></p>
+                <div class="episode-area" id="episodeArea"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 播放器 -->
+        <section class="overlay player-overlay" id="playerOverlay">
+          <div class="player-shell">
+            <div class="player-head">
+              <span id="playerTitle">播放</span>
+              <button class="overlay-close" id="playerClose">&#10005;</button>
+            </div>
+            <video id="video" controls playsinline></video>
+            <div class="player-foot">
+              <span id="playerStatus">就绪</span>
+              <div class="player-actions">
+                <button id="playerLines">线路</button>
+                <button id="playerOpenExternal">外部打开</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="toast" id="toast"></div>
+        <div class="loading" id="loading"><div class="spinner"></div><span id="loadingText">加载中…</span></div>
+      </main>
+    </div>
+  </div>
+  <script src="vendor/hls.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
